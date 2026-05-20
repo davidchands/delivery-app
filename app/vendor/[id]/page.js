@@ -3,53 +3,38 @@
 import React from 'react';
 import { ArrowLeft, Star, Clock, Plus, ShoppingBag } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-
-const menuItems = [
-  {
-    id: 1,
-    name: "Pilau King",
-    description: "Traditional spiced rice with chicken chunks and salad.",
-    price: "TZS 4,500",
-    image: "https://swahilifood.com/wp-content/uploads/JPEG-image-4E04-9EAB-62-0-1.webp"
-  },
-  {
-    id: 2,
-    name: "Mshikaki Mix",
-    description: "3 beef skewers marinated in Mama's secret spices.",
-    price: "TZS 3,500",
-    image: "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80"
-  },
-  {
-    id: 3,
-    name: "Kahama Combo",
-    description: "4 Mandazi, and Sweetened Ginger Tea.",
-    price: "TZS 2,500",
-    image: "https://i.ytimg.com/vi/gpE-I_bbKYE/maxresdefault.jpg"
-  },
-  {
-    id: 4,
-    name: "Fresh Passion",
-    description: "Hand-squeezed local passion fruit juice, chilled.",
-    price: "TZS 1,500",
-    image: "https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80"
-  }
-];
+import { vendors } from '@/data/vendors';
 
 export default function VendorMenu() {
   const router = useRouter();
+  const params = useParams();
+
+  // Find the clicked vendor using the URL id
+  const vendor = vendors.find(
+    (item) => item.id === Number(params.id)
+  );
+
+  // Safety check
+  if (!vendor) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-xl font-bold">
+        Vendor not found
+      </div>
+    );
+  }
 
   return (
     <div className="bg-surface pb-32 min-h-screen">
       {/* Header Image */}
       <header className="relative h-64 w-full">
         <img 
-          src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" 
-          alt="Vendor header" 
+          src={vendor.banner}
+          alt={vendor.name} 
           className="w-full h-full object-cover" 
         />
         <div className="absolute inset-0 bg-linear-to-b from-black/40 via-transparent to-transparent"></div>
@@ -66,14 +51,14 @@ export default function VendorMenu() {
       {/* Vendor Info Section */}
       <section className="px-6 -mt-8 relative z-10">
         <div className="bg-surface rounded-t-[2rem] p-6 shadow-[-2px_-12px_24px_rgba(26,18,8,0.04)] border-b border-outline-variant/30">
-          <h1 className="text-3xl font-black text-primary tracking-tight mb-2">Mama Africa Kitchen</h1>
+          <h1 className="text-3xl font-black text-primary tracking-tight mb-2">{vendor.name}</h1>
           <p className="text-on-surface-variant text-sm leading-relaxed mb-4">
-            Authentic Kahama flavors delivered to your door. Specializing in slow-cooked stews, charcoal-grilled delights, and traditional Swahili breakfast.
+            {vendor.description}
           </p>
           <div className="flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-tertiary">
             <span className="flex items-center gap-1.5 leading-none">
               <Star className="w-4 h-4 fill-current pb-0.5" /> 
-              4.8 (120+)
+              {vendor.rating}
             </span>
             <span className="flex items-center gap-1.5 leading-none">
               <Clock className="w-4 h-4 pb-0.5" /> 
@@ -92,8 +77,8 @@ export default function VendorMenu() {
       </nav>
 
       {/* Menu Grid */}
-      <section className="p-4 grid grid-cols-2 gap-4">
-        {menuItems.map((item) => (
+      <section className="p-4 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        {vendor?.menuItems.map((item) => (
           <motion.div 
             key={item.id}
             whileHover={{ y: -4 }}

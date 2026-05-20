@@ -10,34 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { usePathname } from 'next/navigation';
-
-
-const restaurants = [
-  {
-    id: 1,
-    name: "Kahama Grill House",
-    rating: 4.8,
-    description: "Authentic charcoal grilled nyama choma and traditional sides.",
-    location: "Central District, Kahama",
-    image: "https://images.unsplash.com/photo-1544025162-d76694265947?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    id: 2,
-    name: "Mama Ntilie Modern",
-    rating: 4.5,
-    description: "Elevated traditional Tanzanian home-cooked meals with a modern twist.",
-    location: "Main Road Plaza",
-    image: "https://www.spiceandcolour.com/wp-content/uploads/2020/06/receta-presentacion-biryani-de-pollo-01.jpg",
-  },
-  {
-    id: 3,
-    name: "Sunlight Patisserie",
-    rating: 4.9,
-    description: "Freshly baked pastries, specialty coffee, and sweet desserts.",
-    location: "Northview Towers",
-    image: "https://www.spiceandcolour.com/wp-content/uploads/2020/05/chapati-espelta-1.jpg",
-  }
-];
+import { vendors } from "@/data/vendors";
 
 const navItems = [
   {
@@ -69,15 +42,17 @@ export default function Home() {
     <div className="pb-24">
       {/* Top Bar */}
       <header className="sticky top-0 z-50 bg-surface border-b border-outline-variant shadow-sm px-4 h-16 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" className="rounded-full">
-            <Menu className="w-6 h-6 text-[#8069BF]" />
-          </Button>
-          <h1 className="text-2xl font-black text-[#8069BF] tracking-tight">Tuma</h1>
-        </div>
-        <div className="relative p-2 cursor-pointer">
-          <ShoppingCart className="w-6 h-6 text-primary" />
-          <Badge className="absolute top-0 right-0 bg-error text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full ring-2 ring-surface">2</Badge>
+        <div className="flex items-center justify-between px-4 h-16 max-w-[480px] mx-auto w-full">
+          <div className="flex items-center gap-3">
+            <Button variant="ghost" size="icon" className="rounded-full cursor-pointer">
+              <Menu className="w-8 h-8 text-[#8069BF]" />
+            </Button>
+            <h1 className="text-2xl font-black text-[#8069BF] tracking-tight cursor-pointer">Tuma</h1>
+          </div>
+          <div className="relative p-2 cursor-pointer">
+            <ShoppingCart className="w-6 h-6 text-[#8069BF]" />
+            <Badge className="absolute top-0 right-0 bg-error text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full ring-2 ring-surface">2</Badge>
+          </div>
         </div>
       </header>
 
@@ -85,7 +60,7 @@ export default function Home() {
         {/* Hero Section */}
         <section className="relative aspect-video rounded-xl overflow-hidden flex flex-col justify-end p-6 group">
           <img 
-            src="https://images.unsplash.com/photo-1606787366850-de6330128bfc?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" 
+            src="https://img.freepik.com/free-photo/top-view-table-full-food_23-2149209253.jpg?semt=ais_hybrid&w=740&q=80" 
             alt="Food spread" 
             className="absolute inset-0 w-full h-full object-cover brightness-75 group-hover:scale-105 transition-transform duration-700"
           />
@@ -108,32 +83,32 @@ export default function Home() {
         <div className="space-y-6">
           <h3 className="text-xl font-bold tracking-tight px-1">Nearby Favorites</h3>
           <div className="space-y-6">
-            {restaurants.map((restaurant) => (
+            {vendors.map((vendor) => (
               <motion.div 
-                key={restaurant.id}
+                key={vendor.id}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 className="hover:shadow-md transition-all active:scale-[0.98]"
               >
-                <Link href={`/vendor/${restaurant.id}`}>
+                <Link href={`/vendor/${vendor.id}`}>
                   <Card className="p-0 rounded-xl overflow-hidden border-outline-variant">
                     <div className="relative aspect-auto w-full h-56 overflow-hidden">
-                      <img src={restaurant.image} alt={restaurant.name} className="w-full h-full object-cover" />
+                      <img src={vendor.banner} alt={vendor.name} className="w-full h-full object-cover" />
                     </div>
                     <CardContent className="p-4">
                       <div className="flex justify-between items-start mb-1">
-                        <h4 className="text-xl font-bold text-[#8069BF]">{restaurant.name}</h4>
+                        <h4 className="text-xl font-bold text-[#8069BF]">{vendor.name}</h4>
                         <Badge className="flex items-center gap-1 bg-[#C9A74D] text-tertiary-fixed px-2 py-0.5 rounded text-xs font-bold border-none">
                           <Star className="w-3 h-3 fill-current" />
-                          {restaurant.rating}
+                          {vendor.rating}
                         </Badge>
                       </div>
-                      <p className="text-on-surface-variant text-sm line-clamp-1 mb-3">{restaurant.description}</p>
+                      <p className="text-on-surface-variant text-sm line-clamp-1 mb-3">{vendor.description}</p>
                       <div className="flex items-center justify-between border-t border-outline-variant/30 pt-3">
                         <div className="flex items-center gap-1 text-on-surface-variant text-xs">
                           <MapPin className="w-4 h-4" />
-                          <span>{restaurant.location}</span>
+                          <span>{vendor.location}</span>
                         </div>
                         <div className="flex items-center gap-1 text-[#8069BF] font-bold text-sm">
                           View menu 
