@@ -9,71 +9,36 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { vendors } from '@/data/vendors';
+import { useCart } from '@/context/CartContext';
 
 export default function VendorMenu() {
   const router = useRouter();
   const params = useParams();
 
-  const [cart, setCart] = useState([]);
-
-    // ADD ITEM
-  const addToCart = (item) => {
-    setCart((prev) => {
-      const existingItem = prev.find(
-        (cartItem) => cartItem.id === item.id
-      );
-
-      // IF ITEM EXISTS → increase quantity
-      if (existingItem) {
-        return prev.map((cartItem) =>
-          cartItem.id === item.id
-            ? {
-                ...cartItem,
-                quantity: cartItem.quantity + 1,
-              }
-            : cartItem
-        );
-      }
-
-      // NEW ITEM
-      return [...prev, { ...item, quantity: 1 }];
-    });
-  };
-
-  // REMOVE ITEM
-  const removeFromCart = (itemId) => {
-    setCart((prev) => {
-      return prev
-        .map((item) =>
-          item.id === itemId
-            ? {
-                ...item,
-                quantity: item.quantity - 1,
-              }
-            : item
-        )
-        .filter((item) => item.quantity > 0);
-    });
-  };
-
-  // TOTAL PRICE
-  const total = cart.reduce((sum, item) => {
-    const price = Number(
-      item.price.replace(/[^0-9]/g, '')
-    );
-
-    return sum + price * item.quantity;
-  }, 0);
-
-  // TOTAL ITEMS
-  const totalItems = cart.reduce((sum, item) => {
-    return sum + item.quantity;
-  }, 0);
-
+  const {
+    cart,
+    addToCart,
+    removeFromCart,
+    getQuantity,
+  } = useCart();
 
   // Find the clicked vendor using the URL id
   const vendor = vendors.find(
     (item) => item.id === Number(params.id)
+  );
+
+  const vendorCart = cart.filter(
+    (cartItem) => cartItem.vendorId === vendor?.id
+  );
+
+  const total = vendorCart.reduce((sum, item) => {
+    const price = Number(item.price.replace(/[^0-9]/g, ''));
+    return sum + price * item.quantity;
+  }, 0);
+
+  const totalItems = vendorCart.reduce(
+    (sum, item) => sum + item.quantity,
+    0
   );
 
   // Safety check
@@ -154,7 +119,7 @@ export default function VendorMenu() {
                     {/* MINUS BUTTON */}
                     <Button
                       size="icon"
-                      onClick={() => removeFromCart(item.id)}
+                      onClick={() => removeFromCart(vendor.id, item.id)}
                       className="w-8 h-8 rounded-full bg-gray-200 text-black hover:bg-gray-300 cursor-pointer"
                     >
                       <Minus className="w-4 h-4"/>
@@ -162,15 +127,13 @@ export default function VendorMenu() {
 
                     {/* QUANTITY */}
                     <span className="font-bold text-sm min-w-[20px] text-center">
-                      {cart.find(
-                        (cartItem) => cartItem.id === item.id
-                      )?.quantity || 0}
+                      {getQuantity(vendor.id, item.id)}
                     </span>
 
                     {/* PLUS BUTTON */}
                     <Button
                       size="icon"
-                      onClick={() => addToCart(item)}
+                      onClick={() => addToCart(item, vendor)}
                       className="w-8 h-8 rounded-full bg-error text-on-primary hover:bg-error/90 active:scale-90 transition-all cursor-pointer"
                     >
                       <Plus className="w-4 h-4"/>

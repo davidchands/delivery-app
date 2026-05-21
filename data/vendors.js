@@ -5,6 +5,7 @@ export const vendors = [
       rating: 4.8,
       description: "Authentic charcoal grilled best nyama choma in town and traditional sides.",
       location: "Central District, Kahama",
+      coordinates: [-3.831, 32.598],
       banner:
         "https://images.unsplash.com/photo-1544025162-d76694265947?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
   
@@ -49,6 +50,7 @@ export const vendors = [
       rating: 4.5,
       description: "Elevated traditional Tanzanian home-cooked meals with a modern twist",
       location: "Main Road Plaza",
+      coordinates: [-3.835, 32.602],
       banner: "https://www.spiceandcolour.com/wp-content/uploads/2020/06/receta-presentacion-biryani-de-pollo-01.jpg",
   
       menuItems: [
@@ -92,6 +94,7 @@ export const vendors = [
         rating: 4.9,
         description: "Fresh breakfast meals to start your day right. From porridge to chapati and eggs, all made fresh every morning.",
         location: "Northview Towers",
+        coordinates: [-3.829, 32.605],
         banner:
           "https://t4.ftcdn.net/jpg/01/79/91/31/360_F_179913159_4MW55yX5Jv98W47QJiZFflIwqr83yC7s.jpg",
       
@@ -136,6 +139,7 @@ export const vendors = [
         rating: 5,
         description: "Natural fresh juices, smoothies, and healthy drinks made from local fruits every day.",
         location: "Kahama Central Market",
+        coordinates: [-3.837, 32.595],
         banner:
           "https://media.istockphoto.com/id/641975492/photo/three-fruits-and-vegetables-detox-drinks.jpg?s=612x612&w=0&k=20&c=f5zNgfySRuxKvWvYUTTbsud95pHFg2p7oVhlAmg_w1M=",
       

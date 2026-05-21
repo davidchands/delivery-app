@@ -67,6 +67,20 @@
   scrollbar-width: none;
 }
 
+/* Keep Leaflet map tiles/controls below fixed app chrome (e.g. Place Order bar) */
+.map-contained {
+  isolation: isolate;
+  position: relative;
+  z-index: 0;
+}
+
+.map-contained .leaflet-pane,
+.map-contained .leaflet-top,
+.map-contained .leaflet-bottom,
+.map-contained .leaflet-control {
+  z-index: 1 !important;
+}
+
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: var(--font-sans);
