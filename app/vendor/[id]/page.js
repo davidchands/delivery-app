@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { ArrowLeft, Star, Clock, Plus, ShoppingBag } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeft, Star, Clock, Plus, ShoppingBag, Minus } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -13,6 +13,63 @@ import { vendors } from '@/data/vendors';
 export default function VendorMenu() {
   const router = useRouter();
   const params = useParams();
+
+  const [cart, setCart] = useState([]);
+
+    // ADD ITEM
+  const addToCart = (item) => {
+    setCart((prev) => {
+      const existingItem = prev.find(
+        (cartItem) => cartItem.id === item.id
+      );
+
+      // IF ITEM EXISTS → increase quantity
+      if (existingItem) {
+        return prev.map((cartItem) =>
+          cartItem.id === item.id
+            ? {
+                ...cartItem,
+                quantity: cartItem.quantity + 1,
+              }
+            : cartItem
+        );
+      }
+
+      // NEW ITEM
+      return [...prev, { ...item, quantity: 1 }];
+    });
+  };
+
+  // REMOVE ITEM
+  const removeFromCart = (itemId) => {
+    setCart((prev) => {
+      return prev
+        .map((item) =>
+          item.id === itemId
+            ? {
+                ...item,
+                quantity: item.quantity - 1,
+              }
+            : item
+        )
+        .filter((item) => item.quantity > 0);
+    });
+  };
+
+  // TOTAL PRICE
+  const total = cart.reduce((sum, item) => {
+    const price = Number(
+      item.price.replace(/[^0-9]/g, '')
+    );
+
+    return sum + price * item.quantity;
+  }, 0);
+
+  // TOTAL ITEMS
+  const totalItems = cart.reduce((sum, item) => {
+    return sum + item.quantity;
+  }, 0);
+
 
   // Find the clicked vendor using the URL id
   const vendor = vendors.find(
@@ -91,11 +148,34 @@ export default function VendorMenu() {
               <CardContent className="p-3 flex flex-col grow">
                 <h3 className="text-lg font-bold text-on-surface leading-tight mb-1">{item.name}</h3>
                 <p className="text-[11px] text-on-surface-variant line-clamp-2 mb-3 leading-snug">{item.description}</p>
-                <div className="mt-auto flex items-center justify-between">
-                  <span className="font-bold text-[#8069BF] text-sm">{item.price}</span>
-                  <Button size="icon" className="w-8 h-8 rounded-full bg-error text-on-primary hover:bg-error/90 active:scale-90 transition-all">
-                    <Plus className="w-5 h-5" />
-                  </Button>
+                <div className="mt-auto md:flex items-center justify-between">
+                  <span className="font-bold text-[#8069BF] text-sm block mb-3 md:mb-0">{item.price}</span>
+                  <div className="flex items-center justify-between gap-2">
+                    {/* MINUS BUTTON */}
+                    <Button
+                      size="icon"
+                      onClick={() => removeFromCart(item.id)}
+                      className="w-8 h-8 rounded-full bg-gray-200 text-black hover:bg-gray-300 cursor-pointer"
+                    >
+                      <Minus className="w-4 h-4"/>
+                    </Button>
+
+                    {/* QUANTITY */}
+                    <span className="font-bold text-sm min-w-[20px] text-center">
+                      {cart.find(
+                        (cartItem) => cartItem.id === item.id
+                      )?.quantity || 0}
+                    </span>
+
+                    {/* PLUS BUTTON */}
+                    <Button
+                      size="icon"
+                      onClick={() => addToCart(item)}
+                      className="w-8 h-8 rounded-full bg-error text-on-primary hover:bg-error/90 active:scale-90 transition-all cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4"/>
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -107,8 +187,12 @@ export default function VendorMenu() {
       <div className="fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto z-60 px-4 pb-6">
         <div className="bg-[#8069BF] shadow-[0_-4px_24px_rgba(79,55,138,0.2)] rounded-2xl flex items-center justify-between h-16 px-6 text-on-primary">
           <div className="flex flex-col">
-            <span className="text-[10px] uppercase tracking-widest font-bold opacity-80">1 item</span>
-            <span className="font-bold text-lg leading-none">TZS 3,500</span>
+            <span className="text-[10px] uppercase tracking-widest font-bold opacity-80">
+              {totalItems} item{totalItems !== 1 ? 's' : ''}
+            </span>
+            <span className="font-bold text-lg leading-none">
+              TZS {total.toLocaleString()}
+            </span>
           </div>
           <Link 
             href="/checkout"
