@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Menu, ShoppingCart, PlusCircle, MapPin, Utensils, Pencil, Home as HomeIcon, Search, Receipt, User } from 'lucide-react';
+import { Menu, PlusCircle, MapPin, Utensils, Pencil, Home as HomeIcon, Search, Receipt, User } from 'lucide-react';
 import { motion } from 'motion/react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -69,14 +69,9 @@ export default function AdminVendors() {
     <div className="bg-background min-h-screen pb-24">
       {/* Header */}
       <header className="bg-surface border-b border-outline-variant shadow-sm sticky top-0 z-50">
-        <div className="flex items-center justify-between px-4 h-16 max-w-[480px] mx-auto w-full">
-          <div className="flex items-center gap-3">
-            <Menu className="text-primary w-6 h-6" />
-            <h1 className="text-2xl font-black text-primary tracking-tight">Tuma</h1>
-          </div>
-          <div className="relative">
-            <ShoppingCart className="text-primary w-6 h-6" />
-          </div>
+        <div className="flex items-center gap-3 px-4 h-16 max-w-[480px] mx-auto w-full">
+          <Menu className="text-primary w-6 h-6" />
+          <h1 className="text-2xl font-black text-primary tracking-tight">Tuma</h1>
         </div>
       </header>
 

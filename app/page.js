@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Menu, ShoppingCart, Search, Star, MapPin, ArrowRight, Home as HomeIcon, Receipt, User } from 'lucide-react';
+import { Menu, Search, Star, MapPin, ArrowRight, Home as HomeIcon, Receipt, User } from 'lucide-react';
 import { motion } from 'motion/react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -41,18 +41,12 @@ export default function Home() {
   return (
     <div className="pb-24">
       {/* Top Bar */}
-      <header className="sticky top-0 z-50 bg-surface border-b border-outline-variant shadow-sm px-4 h-16 flex items-center justify-between">
-        <div className="flex items-center justify-between px-4 h-16 max-w-[480px] mx-auto w-full">
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" className="rounded-full cursor-pointer">
-              <Menu className="w-8 h-8 text-[#8069BF]" />
-            </Button>
-            <h1 className="text-2xl font-black text-[#8069BF] tracking-tight cursor-pointer">Tuma</h1>
-          </div>
-          <div className="relative p-2 cursor-pointer">
-            <ShoppingCart className="w-6 h-6 text-[#8069BF]" />
-            <Badge className="absolute top-0 right-0 bg-error text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full ring-2 ring-surface">2</Badge>
-          </div>
+      <header className="sticky top-0 z-50 bg-surface border-b border-outline-variant shadow-sm h-16 flex items-center">
+        <div className="flex items-center gap-3 px-4 h-16 max-w-[480px] mx-auto w-full">
+          <Button variant="ghost" size="icon" className="rounded-full cursor-pointer">
+            <Menu className="w-8 h-8 text-[#8069BF]" />
+          </Button>
+          <h1 className="text-2xl font-black text-[#8069BF] tracking-tight cursor-pointer">Tuma</h1>
         </div>
       </header>
 

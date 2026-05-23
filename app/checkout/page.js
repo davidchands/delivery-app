@@ -10,6 +10,7 @@ import { useCart } from '@/context/CartContext';
 import { LIPA_ACCOUNT } from '@/data/lipaAccounts';
 import { vendors } from '@/data/vendors';
 import DeliveryLocationPicker from '@/components/DeliveryLocationPicker';
+import { calculateDeliveryFee } from '@/lib/deliveryFee';
 
 function parsePrice(price) {
   return Number(price.replace(/[^0-9]/g, ''));
@@ -38,17 +39,19 @@ export default function Checkout() {
 
   const deliveryLocationRef = useRef(null);
   const [hasDeliveryLocation, setHasDeliveryLocation] = useState(false);
+  const [customerPosition, setCustomerPosition] = useState(null);
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('mobile');
   const [senderName, setSenderName] = useState('');
 
-  const deliveryFee = cart.length > 0 ? 1000 : 0;
   const subtotal = cart.reduce(
     (sum, item) => sum + parsePrice(item.price) * item.quantity,
     0
   );
+
+  const { deliveryFee, distanceKm } = calculateDeliveryFee(cart, customerPosition);
   const total = subtotal + deliveryFee;
 
   const itemsByVendor = cart.reduce((groups, item) => {
@@ -62,6 +65,7 @@ export default function Checkout() {
 
   const handleLocationChange = useCallback((location) => {
     deliveryLocationRef.current = location;
+    setCustomerPosition(location.position);
     setHasDeliveryLocation(!!location.address?.trim());
   }, []);
 
@@ -70,6 +74,10 @@ export default function Checkout() {
     if (cart.length === 0) return;
     if (!fullName.trim() || phone.length < 9 || !location?.address?.trim()) return;
     if (paymentMethod === 'mobile' && !senderName.trim()) return;
+
+    const { deliveryFee: finalDeliveryFee, distanceKm: finalDistanceKm } =
+      calculateDeliveryFee(cart, location.position);
+    const finalTotal = subtotal + finalDeliveryFee;
 
     const order = {
       id: `TM-${Date.now().toString().slice(-6)}`,
@@ -82,8 +90,9 @@ export default function Checkout() {
       pickups: getPickupLocations(cart),
       cart,
       subtotal,
-      deliveryFee,
-      total,
+      deliveryFee: finalDeliveryFee,
+      deliveryDistanceKm: finalDistanceKm,
+      total: finalTotal,
       paymentMethod,
       ...(paymentMethod === 'mobile' && {
         mobileMoney: {
@@ -93,7 +102,7 @@ export default function Checkout() {
         },
       }),
       ...(paymentMethod === 'cod' && {
-        collectAmount: total,
+        collectAmount: finalTotal,
       }),
     };
 
@@ -186,8 +195,23 @@ export default function Checkout() {
               <span>TZS {subtotal.toLocaleString()}</span>
             </div>
             <div className="flex justify-between text-on-surface-variant">
-              <span>Delivery fee</span>
-              <span>TZS {deliveryFee.toLocaleString()}</span>
+              <span>
+                Delivery fee
+                {hasDeliveryLocation ? (
+                  <span className="block text-[11px] font-normal mt-0.5">
+                    Distance: {distanceKm} km
+                  </span>
+                ) : (
+                  cart.length > 0 && (
+                    <span className="block text-[11px] font-normal mt-0.5">
+                      Select delivery location to calculate delivery fee
+                    </span>
+                  )
+                )}
+              </span>
+              <span className="text-right whitespace-nowrap">
+                TZS {deliveryFee.toLocaleString()}
+              </span>
             </div>
             <div className="flex justify-between items-center pt-2 border-t border-outline-variant">
               <span className="text-lg font-bold">Total</span>
